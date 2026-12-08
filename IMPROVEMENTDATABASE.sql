@@ -1,0 +1,33 @@
+SELECT 
+location.address,
+location.town_name,
+location.province_name,
+water_source.source_id,
+water_source.type_of_water_source,
+well_pollution.results,
+case
+when well_pollution.results="Contaminated: Biological" then"install RO Filter"
+when well_pollution.results="Contaminated: Chemical" then "install UV and RO filter"
+else null
+end as
+Improvement
+from
+water_source
+left join
+well_pollution 
+on
+water_source.source_id= well_pollution.source_id
+inner join
+visits on water_source.source_id = visits.source_id
+inner join
+location 
+on
+location.location_id=visits.location_id
+/*Decision section*/
+Where 
+visits.visit_count =1
+and
+(well_pollution.results != "clean"
+or type_of_water_source in ("tap_in_home_broken", "river")
+or (type_of_water_source="shared_tap" and visits.time_in_queue >=30))
+limit 30000
